@@ -164,6 +164,18 @@
   .ft-row:last-of-type { border-bottom: 0; }
   .ft-time { flex: 0 0 74px; font-weight: 700; color: var(--pitch); font-family: 'Arvo', serif; }
   .ft-desc { font-size: 14.5px; }
+  .confetti-host { position: relative; overflow: hidden; }
+  .confetti-host > *:not(.confetti-canvas), .confetti-host .bk, .confetti-host h3 { position: relative; z-index: 1; }
+  .confetti-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .champ-hero { text-align: center; color: #fff; border-radius: 16px; padding: 22px 16px 18px; margin-bottom: 16px; cursor: pointer; background: linear-gradient(135deg, var(--pitch-dark), var(--pitch) 55%, var(--accent2)); box-shadow: 0 6px 20px rgba(143,68,18,0.3); }
+  .champ-hero .ch-label { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; opacity: .95; }
+  .champ-hero .ch-logo { width: 110px; height: 110px; object-fit: contain; margin: 10px auto 6px; display: block; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+  .champ-hero .ch-name { font-family: 'Arvo', serif; font-weight: 700; font-size: 30px; line-height: 1.1; }
+  .champ-hero .ch-sub { font-size: 14px; opacity: .95; margin-top: 6px; }
+  .champ-hero .ch-plate { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 14px 6px 8px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 13.5px; font-weight: 600; }
+  .champ-hero .ch-plate img { width: 26px; height: 26px; object-fit: contain; }
+  .champ-hero .ch-hint { font-size: 11px; opacity: .7; margin-top: 10px; }
+  .lr-score small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.1; }
   .home-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
   @media (max-width: 760px) { .home-grid { grid-template-columns: 1fr; } }
   .home-block { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: 0 1px 4px rgba(40,20,10,0.04); }
@@ -220,7 +232,8 @@
   .bk .fg-team .team-logo-sm { width: 40px; height: 40px; margin: 0; flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); }
   .bk .fg-team.tbd { min-height: 60px; }
   .bk .champ .who { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-  .bk .champ .who .team-logo-sm { width: 52px; height: 52px; margin: 0; background: #fff; border-radius: 50%; padding: 4px; object-fit: contain; }
+  .bk .champ .who .team-logo-sm { width: 84px; height: 84px; margin: 0; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+  .bk .champ .who { flex-direction: column; }
   @media (max-width: 640px) {
     .bk { grid-template-columns: minmax(0,1fr) 18px minmax(0,1fr); }
     .bk .join2 { display: none; }
@@ -229,7 +242,8 @@
     .bk .champ .who { margin-top: 0; }
     .bk .fg-team { padding: 7px 8px; font-size: 12.5px; gap: 6px; }
     .bk .fg-team .nm { gap: 6px; }
-    .bk .champ .who .team-logo-sm { width: 40px; height: 40px; }
+    .bk .champ .who { flex-direction: row; }
+    .bk .champ .who .team-logo-sm { width: 52px; height: 52px; }
     .bk .fg-team .nm { line-height: 1.15; font-size: 12px; }
     .bk .fg-team .nm .team-logo-sm { width: 28px; height: 28px; }
     .bk .fg-team .seed { width: 12px; }
@@ -421,6 +435,7 @@
 <main>
 
   <section id="home" class="panel active" role="tabpanel">
+    <div id="champions-banner" style="display:none"></div>
     <div class="pay-banner">
       <div class="pb-text">
         <div class="pb-title">Player registration &amp; payment</div>
@@ -1119,6 +1134,12 @@
     document.querySelectorAll('.nextup').forEach(el => {
       const label = el.querySelector('.label'), big = el.querySelector('.big'), when = el.querySelector('.when');
       if (!round) {
+        if ((FINALS_RESULTS['C-F'] || {}).winner) {
+          label.textContent = 'Season complete';
+          big.innerHTML = 'Thanks for playing &mdash; see you next summer';
+          when.textContent = 'Finals results are on the Finals tab';
+          return;
+        }
         label.textContent = 'Season wrap-up';
         big.innerHTML = 'Finals &middot; Fri 11 December';
         when.textContent = 'See the Finals tab for the draw and times';
@@ -1547,28 +1568,122 @@
     </div>`;
   }
 
+  function finalsResultList() {
+    const order = ['C-F', 'P-F', 'C-SF1', 'C-SF2', 'P-SF1', 'P-SF2'];
+    return order.filter(k => FINALS_RESULTS[k]).map(k => ({ key: k, r: Object.assign({ round: FINALS_GAMES[k][0] === 'Semi-final 1' || FINALS_GAMES[k][0] === 'Semi-final 2' ? (k[0] === 'C' ? 'Trophy ' : 'Plate ') + FINALS_GAMES[k][0] : FINALS_GAMES[k][0] }, FINALS_RESULTS[k]) }));
+  }
+
   function renderLatestResults() {
     const box = document.getElementById('latest-results');
     if (!box) return;
-    if (RESULTS.length === 0) { box.style.display = 'none'; return; }
-    const num = r => parseInt(r.round.replace(/\D/g, ''), 10);
-    const last = Math.max(...RESULTS.map(num));
-    const games = RESULTS.map((r, i) => ({ r, i })).filter(x => num(x.r) === last);
-    document.getElementById('latest-results-title').innerHTML = `Latest results &middot; Round ${last}`;
-    document.getElementById('latest-results-list').innerHTML = games.map(({ r, i }) => `
-      <div class="lr-row" data-result-index="${i}">
-        <span class="side home">${r.home}${teamLogo(r.home)}</span>
-        <span class="lr-score">${r.homeScore} &ndash; ${r.awayScore}</span>
-        <span class="side away">${teamLogo(r.away)}${r.away}</span>
-      </div>`).join('');
+    const fin = finalsResultList();
+    let rowsHTML, items;
+    if (fin.length) {
+      items = fin.map(x => x.r);
+      document.getElementById('latest-results-title').innerHTML = 'Latest results &middot; Finals night';
+      rowsHTML = fin.map(({ r }, i) => {
+        const drawn = r.homeScore === r.awayScore && r.winner;
+        return `<div class="lr-row" data-result-index="${i}">
+          <span class="side home">${r.home}${teamLogo(r.home)}</span>
+          <span class="lr-score">${r.homeScore} &ndash; ${r.awayScore}${drawn ? `<small>${r.winner} win</small>` : ''}</span>
+          <span class="side away">${teamLogo(r.away)}${r.away}</span>
+        </div>`;
+      }).join('');
+    } else {
+      if (RESULTS.length === 0) { box.style.display = 'none'; return; }
+      const num = r => parseInt(r.round.replace(/\D/g, ''), 10);
+      const last = Math.max(...RESULTS.map(num));
+      const games = RESULTS.map((r, i) => ({ r, i })).filter(x => num(x.r) === last);
+      items = RESULTS;
+      document.getElementById('latest-results-title').innerHTML = `Latest results &middot; Round ${last}`;
+      rowsHTML = games.map(({ r, i }) => `
+        <div class="lr-row" data-result-index="${i}">
+          <span class="side home">${r.home}${teamLogo(r.home)}</span>
+          <span class="lr-score">${r.homeScore} &ndash; ${r.awayScore}</span>
+          <span class="side away">${teamLogo(r.away)}${r.away}</span>
+        </div>`).join('');
+    }
+    document.getElementById('latest-results-list').innerHTML = rowsHTML;
     document.querySelectorAll('#latest-results-list .lr-row').forEach(row => {
-      row.addEventListener('click', () => openScorersModal(RESULTS[parseInt(row.dataset.resultIndex)]));
+      row.addEventListener('click', () => openScorersModal(items[parseInt(row.dataset.resultIndex)]));
     });
     let hint = document.getElementById('latest-results-hint');
     if (!hint) { hint = document.createElement('p'); hint.id = 'latest-results-hint'; hint.className = 'lr-hint'; box.appendChild(hint); }
     hint.textContent = 'Tap a game for the match card and goalscorers.';
     box.style.display = '';
   }
+
+  // ---------- Confetti + champions ----------
+  function launchConfetti(host, ms, extraColor) {
+    if (!host || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const old = host.querySelector(':scope > .confetti-canvas'); if (old) old.remove();
+    const cv = document.createElement('canvas'); cv.className = 'confetti-canvas';
+    host.insertBefore(cv, host.firstChild);
+    const dpr = window.devicePixelRatio || 1;
+    const W = host.clientWidth, H = host.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    const colors = ['#D1621A', '#F5A623', '#FFD76A', '#FFFFFF', '#8F4412', '#E9B730'].concat(extraColor ? [extraColor] : []);
+    const N = Math.max(60, Math.min(180, Math.round(W / 6)));
+    const mk = (initial) => ({
+      x: Math.random() * W, y: initial ? -Math.random() * H : -12,
+      w: 6 + Math.random() * 6, h: 9 + Math.random() * 8,
+      vx: -1 + Math.random() * 2, vy: 1.8 + Math.random() * 3,
+      rot: Math.random() * 6.28, vr: -0.2 + Math.random() * 0.4,
+      c: colors[Math.floor(Math.random() * colors.length)], sw: Math.random() * 6.28
+    });
+    const ps = Array.from({ length: N }, () => mk(true));
+    const t0 = performance.now();
+    (function frame(now) {
+      const spawning = now - t0 < (ms || 4500);
+      ctx.clearRect(0, 0, W, H);
+      let alive = 0;
+      ps.forEach((p, i) => {
+        p.sw += 0.06; p.x += p.vx + Math.sin(p.sw) * 0.8; p.y += p.vy; p.rot += p.vr;
+        if (p.y > H + 20) { if (spawning) ps[i] = mk(false); else return; }
+        alive++;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.sw))); ctx.restore();
+      });
+      if (alive > 0 && cv.isConnected) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  }
+
+  function renderChampions() {
+    const el = document.getElementById('champions-banner');
+    if (!el) return;
+    const cf = FINALS_RESULTS['C-F'];
+    const champ = cf && cf.winner;
+    if (!champ) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    const runner = cf.home === champ ? cf.away : cf.home;
+    const drawn = cf.homeScore === cf.awayScore;
+    const sc = cf.home === champ ? `${cf.homeScore}\u2013${cf.awayScore}` : `${cf.awayScore}\u2013${cf.homeScore}`;
+    const pf = FINALS_RESULTS['P-F'];
+    const plate = pf && pf.winner;
+    const firstTime = el.dataset.champ !== champ;
+    el.dataset.champ = champ;
+    el.innerHTML = `<div class="champ-hero confetti-host">
+      <div class="ch-label">Summer 2026 Champions</div>
+      <img class="ch-logo" src="${TEAM_LOGOS[champ]}" alt="${champ}">
+      <div class="ch-name">${champ}</div>
+      <div class="ch-sub">${drawn ? `Beat ${runner} in extra time` : `Beat ${runner} ${sc} in the final`}</div>
+      ${plate ? `<div class="ch-plate">Plate winners: <img src="${TEAM_LOGOS[plate]}" alt="">${plate}</div>` : ''}
+      <div class="ch-hint">Tap for more confetti</div>
+    </div>`;
+    el.style.display = '';
+    const hero = el.firstElementChild;
+    hero.addEventListener('click', () => launchConfetti(hero, 4500, TEAM_CARD_COLORS[champ]));
+    if (firstTime) setTimeout(() => launchConfetti(hero, 6000, TEAM_CARD_COLORS[champ]), 300);
+  }
+
+  function celebrateFinalsTab() {
+    ['C', 'P'].forEach(d => {
+      const w = (FINALS_RESULTS[d + '-F'] || {}).winner;
+      const box = document.getElementById(d === 'C' ? 'finals-champ' : 'finals-plate');
+      if (w && box) { const host = box.closest('.home-block'); host.classList.add('confetti-host'); launchConfetti(host, 4500, TEAM_CARD_COLORS[w]); }
+    });
+  }
+  document.querySelectorAll('.tab-btn[data-tab="finals"]').forEach(b => b.addEventListener('click', () => setTimeout(celebrateFinalsTab, 200)));
 
   const FINALS_GAMES = {
     'C-SF1': ['Semi-final 1', '6:00 PM'], 'C-SF2': ['Semi-final 2', '6:50 PM'],
@@ -1667,6 +1782,7 @@
 
   function refreshAll() {
     renderFinals();
+    renderChampions();
     renderGoldenBoot();
     renderLatestResults();
     renderResultsTab();
