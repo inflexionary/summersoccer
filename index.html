@@ -322,6 +322,9 @@
   .cal-grid-wrap { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px; }
   .cal-month { flex: 1; min-width: 260px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 1px 4px rgba(40,20,10,0.04); }
   .cal-month h4 { font-family: 'Arvo', serif; font-weight: 700; font-size: 17px; color: var(--pitch); margin: 0 0 12px; }
+  tr.split-line td { border-bottom: 2px dashed var(--pitch) !important; }
+  .split-note { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .split-note::before { content: ''; flex: 0 0 28px; border-top: 2px dashed var(--pitch); }
   .cal-grid { width: 100%; border-collapse: separate; border-spacing: 0 3px; }
   .cal-grid th { font-size: 11px; color: var(--muted); font-weight: 600; padding: 4px 2px; text-align: center; }
   .cal-grid td { text-align: center; padding: 0 2px; vertical-align: middle; height: 34px; width: 14.28%; }
@@ -498,7 +501,7 @@
             <tr><td>4</td><td>Dark Blue</td><td>0</td><td>0</td></tr>
           </tbody>
         </table>
-        <p style="font-size:12.5px; color:var(--muted); margin-top:10px;">See the Table tab for full standings.</p>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:10px;">The dashed line marks the split for finals. See the Table tab for full standings.</p>
       </div>
 
       <div class="home-block">
@@ -544,6 +547,7 @@
         </tbody>
       </table>
     </div>
+    <div class="split-note">After Round 9 the table splits here: top 4 play for the trophy, bottom 4 play for the Plate.</div>
   </section>
 
   <section id="finals" class="panel" role="tabpanel">
@@ -1177,11 +1181,11 @@
     const cell = t => `${teamLogo(t)}${t}`;
     const full = document.getElementById('standings-body');
     if (full) {
-      full.innerHTML = list.map((x, i) => `<tr><td>${i + 1}</td><td data-team="${x.team}" style="cursor:pointer">${cell(x.team)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td><strong>${x.pts}</strong></td><td><span class="form-badges">${formDotsHTML(x.team) || '<span class="form-none">&ndash;</span>'}</span></td></tr>`).join('');
+      full.innerHTML = list.map((x, i) => `<tr${i === 3 ? ' class="split-line"' : ''}><td>${i + 1}</td><td data-team="${x.team}" style="cursor:pointer">${cell(x.team)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.gd > 0 ? '+' : ''}${x.gd}</td><td><strong>${x.pts}</strong></td><td><span class="form-badges">${formDotsHTML(x.team) || '<span class="form-none">&ndash;</span>'}</span></td></tr>`).join('');
     }
     const mini = document.getElementById('mini-standings-body');
     if (mini) {
-      mini.innerHTML = list.slice(0, 4).map((x, i) => `<tr><td>${i + 1}</td><td data-team="${x.team}" style="cursor:pointer">${cell(x.team)}</td><td>${x.p}</td><td>${x.pts}</td></tr>`).join('');
+      mini.innerHTML = list.slice(0, 4).map((x, i) => `<tr${i === 3 ? ' class="split-line"' : ''}><td>${i + 1}</td><td data-team="${x.team}" style="cursor:pointer">${cell(x.team)}</td><td>${x.p}</td><td>${x.pts}</td></tr>`).join('');
     }
     document.querySelectorAll('#standings-body td[data-team], #mini-standings-body td[data-team]').forEach(td => {
       td.addEventListener('click', () => openTeamModal(td.dataset.team));
