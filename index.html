@@ -156,6 +156,11 @@
   .pay-banner .pb-btn:hover { transform: translateY(-1px); }
   @media (max-width: 560px) { .pay-banner .pb-btn { width: 100%; text-align: center; } }
   .tab-btn.pay-tab { color: var(--pitch); font-weight: 700; }
+  .finals-key { margin-bottom: 20px; border-left: 4px solid var(--pitch); }
+  .ft-row { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .ft-row:last-of-type { border-bottom: 0; }
+  .ft-time { flex: 0 0 74px; font-weight: 700; color: var(--pitch); font-family: 'Arvo', serif; }
+  .ft-desc { font-size: 14.5px; }
   .home-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
   @media (max-width: 760px) { .home-grid { grid-template-columns: 1fr; } }
   .home-block { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: 0 1px 4px rgba(40,20,10,0.04); }
@@ -491,20 +496,37 @@
   <section id="finals" class="panel" role="tabpanel">
     <div class="section-head">
       <h2>Finals</h2>
-      <p>Fri 11 December &middot; Top 4 play for the Championship, bottom 4 play for the Plate. Seeded from the final table.</p>
+      <p>Fri 11 December &middot; Top 4 play for the trophy, bottom 4 play for the Plate. Seeded from the final table after Round 9.</p>
     </div>
     <div class="notice" id="finals-provisional" style="display:none"><strong>Teams not locked in.</strong> Seeding is provisional and based on the table as it stands &mdash; final match-ups are confirmed once Round 9 is played.</div>
+
+    <div class="info-card finals-key">
+      <span class="tag">Important</span>
+      <h3>You need to finish in the top 4</h3>
+      <p>The table splits in two after Round 9. Only the top 4 play for the trophy &mdash; the bottom 4 play for the Plate (actual trophy TBD). Every team plays two games on finals night.</p>
+    </div>
+
     <div class="finals-grid">
-      <div class="home-block"><h3>Championship &middot; 1st&ndash;4th</h3><div id="finals-champ"></div></div>
+      <div class="home-block"><h3>Trophy &middot; 1st&ndash;4th</h3><div id="finals-champ"></div></div>
       <div class="home-block"><h3>Plate &middot; 5th&ndash;8th</h3><div id="finals-plate"></div></div>
     </div>
+
+    <div class="home-block" style="margin-top:20px">
+      <h3>Finals night &middot; Fri 11 December</h3>
+      <div class="ft-row"><span class="ft-time">6:00 PM</span><span class="ft-desc"><strong>Kick-off 1</strong> &mdash; 1st v 4th (trophy) and 5th v 8th (Plate)</span></div>
+      <div class="ft-row"><span class="ft-time">6:50 PM</span><span class="ft-desc"><strong>Kick-off 2</strong> &mdash; 2nd v 3rd (trophy) and 6th v 7th (Plate)</span></div>
+      <div class="ft-row"><span class="ft-time">~7:30 PM</span><span class="ft-desc"><strong>The finals</strong> &mdash; trophy final and Plate final, played at the same time</span></div>
+      <p class="weather-note" style="margin-top:10px">If finals are moved to Ron Payne Oval (no lights), all times shift a little earlier. Venue to be confirmed.</p>
+    </div>
+
     <div class="info-card" style="margin-top:20px">
-      <h3>How finals night works</h3>
+      <h3>Finals rules</h3>
       <ul>
-        <li>Each group plays a semi-final (1st v 4th, 2nd v 3rd within the group) then a final &mdash; everyone plays 2 games.</li>
-        <li>Higher seed is the home team, chooses kit colours and ends.</li>
-        <li>A draw after full time goes to a penalty shootout (3 kicks each, then sudden death).</li>
-        <li>No 3rd-place games. 20-minute halves, self-refereed.</li>
+        <li>Semi-finals: 1st v 4th and 2nd v 3rd for the trophy; 5th v 8th and 6th v 7th for the Plate. Winners go through to their final.</li>
+        <li>Higher seed is the home team.</li>
+        <li><strong>Draws:</strong> a short period of extra time is played with reducing team numbers.</li>
+        <li><strong>Borrowing players:</strong> you can only borrow players if you have fewer than 6 players for the game (this may move to 7).</li>
+        <li>No 3rd-place games. 20-minute halves, self-refereed. The equalisation rule still applies.</li>
       </ul>
     </div>
   </section>
@@ -636,7 +658,7 @@
       <path d="M7 4 H17 V9 a5 5 0 0 1 -10 0 Z"/>
       <path d="M7 5.5 H4 a1 1 0 0 0 -1 1 V8 a3.5 3.5 0 0 0 3.5 3.5 M17 5.5 H20 a1 1 0 0 1 1 1 V8 a3.5 3.5 0 0 1 -3.5 3.5"/>
       <path d="M12 14 V17.5 M9 20.5 H15 M9.5 17.5 H14.5 L15.5 20.5 H8.5 Z"/>
-    </svg></span> Finals &mdash; Fri 11 December (Week 10) &middot; Venue TBC &middot; sunset ~7:59 PM. Format to be confirmed closer to the date.</div>
+    </svg></span> Finals &mdash; Fri 11 December (Week 10) &middot; Venue TBC &middot; sunset ~7:59 PM. Top 4 play for the trophy, bottom 4 for the Plate &mdash; see the Finals tab.</div>
   </section>
 
   <section id="calendar" class="panel" role="tabpanel">
@@ -879,7 +901,7 @@
           <li>Kick-off: 9 October</li>
           <li>Wrapping up: 11 December</li>
           <li>Round robin: 9 rounds</li>
-          <li>Finals: Week 10 (format confirmed closer to the date)</li>
+          <li>Finals: Fri 11 December &mdash; top 4 play for the trophy, bottom 4 for the Plate (see Finals tab)</li>
         </ul>
       </div>
       <div class="info-card">
@@ -1062,7 +1084,7 @@
       if (!round) {
         label.textContent = 'Season wrap-up';
         big.innerHTML = 'Finals &middot; Fri 11 December';
-        when.textContent = 'See Manager Info for finals details';
+        when.textContent = 'See the Finals tab for the draw and times';
         return;
       }
       const m = ROUND_META[round] || {};
@@ -1512,9 +1534,9 @@
   }
 
   const FINALS_GAMES = {
-    'C-SF1': ['Semi-final 1', '5:30 PM · Pitch A'], 'C-SF2': ['Semi-final 2', '5:30 PM · Pitch B'],
-    'P-SF1': ['Semi-final 1', '6:20 PM · Pitch A'], 'P-SF2': ['Semi-final 2', '6:20 PM · Pitch B'],
-    'C-F': ['Championship Final', '7:10 PM · Pitch A'], 'P-F': ['Plate Final', '7:10 PM · Pitch B']
+    'C-SF1': ['Semi-final 1', '6:00 PM'], 'C-SF2': ['Semi-final 2', '6:50 PM'],
+    'P-SF1': ['Semi-final 1', '6:00 PM'], 'P-SF2': ['Semi-final 2', '6:50 PM'],
+    'C-F': ['Trophy Final', '~7:30 PM'], 'P-F': ['Plate Final', '~7:30 PM']
   };
 
   function renderFinals() {
@@ -1621,9 +1643,8 @@
     }
   }
 
-  // Finals tab is hidden until the format is confirmed with the other organisers.
-  // Change to true to show it.
-  const SHOW_FINALS = false;
+  // Finals tab visibility (set to false to hide it again).
+  const SHOW_FINALS = true;
   if (!SHOW_FINALS) {
     const ft = document.querySelector('.tab-btn[data-tab="finals"]'); if (ft) ft.remove();
     const fp = document.getElementById('finals'); if (fp) fp.remove();
