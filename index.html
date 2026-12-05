@@ -160,6 +160,7 @@
   @media (max-width: 560px) { .pay-banner .pb-btn { width: 100%; text-align: center; } }
   .tab-btn.pay-tab { color: var(--pitch); font-weight: 700; }
   .finals-key { margin-bottom: 20px; border-left: 4px solid var(--pitch); }
+  .rules-sub { font-family: 'Arvo', serif; font-size: 14px; color: var(--pitch); margin: 14px 0 4px; }
   .ft-row { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
   .ft-row:last-of-type { border-bottom: 0; }
   .ft-time { flex: 0 0 74px; font-weight: 700; color: var(--pitch); font-family: 'Arvo', serif; }
@@ -573,16 +574,44 @@
       <div class="ft-row"><span class="ft-time">5:40 PM</span><span class="ft-desc"><strong>Kick-off 1</strong> &mdash; 1st v 4th (trophy) and 5th v 8th (Plate)</span></div>
       <div class="ft-row"><span class="ft-time">6:30 PM</span><span class="ft-desc"><strong>Kick-off 2</strong> &mdash; 2nd v 3rd (trophy) and 6th v 7th (Plate)</span></div>
       <div class="ft-row"><span class="ft-time">7:20 PM</span><span class="ft-desc"><strong>The finals</strong> &mdash; trophy final and Plate final, played at the same time</span></div>
+      <div class="ft-row"><span class="ft-time">8:15 PM</span><span class="ft-desc"><strong>Pizza!</strong> &mdash; delivery for everyone after the finals</span></div>
       <p class="weather-note" style="margin-top:10px">Venue to be confirmed.</p>
     </div>
 
     <div class="info-card" style="margin-top:20px">
-      <h3>Finals rules</h3>
+      <span class="tag">After the finals</span>
+      <h3>Pizza for everyone</h3>
       <ul>
-        <li>Semi-finals: 1st v 4th and 2nd v 3rd for the trophy; 5th v 8th and 6th v 7th for the Plate. Winners go through to their final.</li>
-        <li><strong>Draws:</strong> a short period of extra time is played with reducing team numbers.</li>
-        <li><strong>Borrowing players:</strong> you can only borrow players if you have fewer than 6 players for the game (this may move to 7).</li>
-        <li>No 3rd-place games. 20-minute halves, self-refereed. The equalisation rule still applies.</li>
+        <li>Pizza delivery is scheduled for <strong>8:15 PM</strong>, after the finals.</li>
+        <li>Soft drinks will be provided for the younger players.</li>
+        <li><strong>Managers:</strong> please put a poll up in your team group to find out how many players are staying for pizza, and let the organisers know the number so there's enough food for everyone.</li>
+      </ul>
+    </div>
+
+    <div class="info-card" style="margin-top:20px">
+      <h3>Finals &amp; Plate rules</h3>
+      <ul>
+        <li>Semi-finals: 1st v 4th and 2nd v 3rd for the trophy; 5th v 8th and 6th v 7th for the Plate. Winners go through to their final. No 3rd-place games.</li>
+      </ul>
+      <h4 class="rules-sub">Match duration</h4>
+      <ul>
+        <li>All games are 2 &times; 18-minute halves.</li>
+        <li>2-minute break at half-time and full-time.</li>
+      </ul>
+      <h4 class="rules-sub">Golden Goal</h4>
+      <ul>
+        <li>If scores are level at the end of normal time, the game goes into Golden Goal.</li>
+        <li>At the end of the 36 minutes, one player from each team is removed from the field.</li>
+        <li>Every 2 minutes after that, another player from each team is removed, down to a minimum of 3 v 3.</li>
+        <li>Golden Goal continues with no time limit until a team scores. The first team to score wins.</li>
+      </ul>
+      <h4 class="rules-sub">Borrowing players</h4>
+      <ul>
+        <li>Teams can only borrow players if they have fewer than 6 players available for the game. This number may be increased to 7.</li>
+      </ul>
+      <h4 class="rules-sub">Referees</h4>
+      <ul>
+        <li>Each final will be assigned a referee from one of the eliminated teams.</li>
       </ul>
     </div>
   </section>
@@ -1670,7 +1699,7 @@
       <div class="ch-label">Summer 2026 Champions</div>
       <img class="ch-logo" src="${TEAM_LOGOS[champ]}" alt="${champ}">
       <div class="ch-name">${champ}</div>
-      <div class="ch-sub">${drawn ? `Beat ${runner} in extra time` : `Beat ${runner} ${sc} in the final`}</div>
+      <div class="ch-sub">${drawn ? `Beat ${runner} with a Golden Goal` : `Beat ${runner} ${sc} in the final`}</div>
       ${plate ? `<div class="ch-plate">Plate winners: <img src="${TEAM_LOGOS[plate]}" alt="">${plate}</div>` : ''}
       <div class="ch-hint">Tap for more confetti</div>
     </div>`;
