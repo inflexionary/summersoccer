@@ -462,7 +462,7 @@
       </div>
 
       <div class="home-block">
-        <h3>Upcoming fixtures</h3>
+        <h3 id="upcoming-title">Upcoming fixtures</h3>
         <div id="upcoming-fixtures-list"></div>
       </div>
 
@@ -1162,6 +1162,12 @@
     return rounds.find(r => ROUND_DATES[r] >= today) || null;
   }
 
+  const FINALS_DATE = '2026-12-11';
+  function inFinalsWeek() {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' });
+    return !nextRoundName() && !(FINALS_RESULTS['C-F'] || {}).winner && today <= FINALS_DATE;
+  }
+
   function renderNextUpBanners() {
     const round = nextRoundName();
     document.querySelectorAll('.nextup').forEach(el => {
@@ -1173,9 +1179,9 @@
           when.textContent = 'Finals results are on the Finals tab';
           return;
         }
-        label.textContent = 'Season wrap-up';
-        big.innerHTML = 'Finals &middot; Fri 11 December';
-        when.textContent = 'See the Finals tab for the draw and times';
+        label.textContent = 'Finals week';
+        big.innerHTML = 'Fri 11 December &middot; Venue TBC';
+        when.innerHTML = 'Semi-finals 5:40 &amp; 6:30 PM &middot; Finals 7:20 PM &middot; Pizza 8:15 PM';
         return;
       }
       const m = ROUND_META[round] || {};
@@ -1224,6 +1230,34 @@
   function renderUpcomingFixtures() {
     const container = document.getElementById('upcoming-fixtures-list');
     if (!container || FIXTURES.length === 0) return;
+    const titleEl = document.getElementById('upcoming-title');
+    if (inFinalsWeek()) {
+      if (titleEl) titleEl.innerHTML = 'Finals night &middot; Fri 11 December';
+      const seeds = computeStandings().map(x => x.team);
+      const games = [
+        ['5:40 PM', 'Trophy semi', seeds[0], seeds[3]], ['5:40 PM', 'Plate semi', seeds[4], seeds[7]],
+        ['6:30 PM', 'Trophy semi', seeds[1], seeds[2]], ['6:30 PM', 'Plate semi', seeds[5], seeds[6]]
+      ];
+      const row = ([time, label, home, away]) => {
+        const hf = formDotsHTML(home), af = formDotsHTML(away);
+        return `<div class="mini-fixture">
+          <span class="time">${time}<br><small style="color:var(--pitch);font-weight:600">${label}</small></span>
+          <div class="fx-main"><div class="match">
+            <span class="side home" data-team="${home}" style="cursor:pointer">${home}${teamLogo(home)}</span>
+            <span class="vs">vs</span>
+            <span class="side away" data-team="${away}" style="cursor:pointer">${teamLogo(away)}${away}</span>
+          </div>${(hf || af) ? `<div class="fx-form"><span class="form-dots home">${hf}</span><span class="vs-spacer"></span><span class="form-dots away">${af}</span></div>` : ''}</div>
+        </div>`;
+      };
+      container.innerHTML = games.map(row).join('') + `
+        <div class="mini-fixture"><span class="time">7:20 PM</span><div class="fx-main"><div class="match" style="justify-content:center"><strong>Trophy final &amp; Plate final</strong></div><div class="weather-note" style="text-align:center;margin-top:4px">Winners of the semi-finals</div></div></div>
+        <p class="weather-note" style="margin-top:12px">&#127829; Pizza delivery at 8:15 PM after the finals. <a href="#" id="home-to-finals" style="color:var(--pitch);font-weight:600">See the full finals info &rarr;</a></p>`;
+      container.querySelectorAll('.side').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); openTeamModal(el.dataset.team); }));
+      const lk = document.getElementById('home-to-finals');
+      if (lk) lk.addEventListener('click', e => { e.preventDefault(); const t = document.querySelector('.tab-btn[data-tab="finals"]'); if (t) t.click(); });
+      return;
+    }
+    if (titleEl) titleEl.textContent = 'Upcoming fixtures';
     const nextRound = nextRoundName() || FIXTURES[FIXTURES.length - 1].round;
     const upcoming = FIXTURES.filter(f => f.round === nextRound);
     container.innerHTML = upcoming.map(f => {
@@ -1428,7 +1462,8 @@
       const rs = [...new Set(FIXTURES.map(f => f.round))];
       nextRound = rs[rs.indexOf(nextRound) + 1] || null;
     }
-    const targetDate = ROUND_DATES[nextRound];
+    let targetDate = ROUND_DATES[nextRound];
+    if (!targetDate && inFinalsWeek()) targetDate = FINALS_DATE;
     if (!targetDate) {
       noteEl.textContent = 'No upcoming round found to fetch a forecast for.';
       return;
