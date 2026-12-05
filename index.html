@@ -182,7 +182,7 @@
   .home-block { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: 0 1px 4px rgba(40,20,10,0.04); }
   .home-block h3 { font-size: 15px; color: var(--pitch); margin-bottom: 14px; }
   .home-block.span2 { grid-column: 1 / -1; }
-  .radar-wrap { position: relative; width: 100%; height: 380px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #e9eef2; }
+  .radar-wrap { position: relative; width: 100%; height: 340px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #e9eef2; }
   .radar-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
   @media (max-width: 760px) { .radar-wrap { height: 300px; } }
   .mini-fixture { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -268,12 +268,13 @@
   .rank-medal.r3 { background: linear-gradient(135deg, #D39A63, #A9672F); }
   tr.boot-lead td { background: rgba(233,183,48,0.12); font-weight: 600; }
   .boot-goals { font-family: 'Arvo', serif; font-weight: 700; font-size: 16px; }
-  .lr-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
+  .lr-list { display: grid; grid-template-columns: 1fr; }
   @media (max-width: 760px) { .lr-list { grid-template-columns: 1fr; } }
   .lr-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 500; cursor: pointer; }
   .lr-row .side { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lr-row .side.home { justify-content: flex-end; text-align: right; }
   .lr-score { flex-shrink: 0; min-width: 54px; text-align: center; font-family: 'Arvo', serif; font-weight: 700; font-size: 14px; background: var(--cream); border-radius: 8px; padding: 4px 8px; transition: background .12s, color .12s; }
+  @media (max-width: 480px) { .lr-row { font-size: 12.5px; gap: 6px; } .lr-row .side { gap: 4px; } .lr-row .side img { width: 18px; height: 18px; } .lr-score { padding: 3px 8px; } }
   .lr-row:hover .lr-score { background: var(--pitch); color: #fff; }
   .lr-hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
   /* big match card (drawer) */
@@ -456,15 +457,30 @@
     </div>
 
     <div class="home-grid">
-      <div class="home-block span2" id="latest-results" style="display:none">
-        <h3 id="latest-results-title">Latest results</h3>
-        <div class="lr-list" id="latest-results-list"></div>
+      <div class="home-block span2" id="home-finals" style="display:none">
+        <h3>Finals night &middot; Fri 11 December</h3>
+        <h4 class="rules-sub" style="margin-top:6px">Trophy bracket &middot; 1st&ndash;4th</h4>
+        <div id="home-finals-champ"></div>
+        <h4 class="rules-sub" style="margin-top:20px">Plate bracket &middot; 5th&ndash;8th</h4>
+        <div id="home-finals-plate"></div>
+        <p class="weather-note" style="margin-top:14px">&#127829; Pizza delivery at 8:15 PM after the finals. <a href="#" id="home-to-finals" style="color:var(--pitch);font-weight:600">See the full finals info &rarr;</a></p>
       </div>
 
       <div class="home-block">
         <h3 id="upcoming-title">Upcoming fixtures</h3>
         <div id="upcoming-fixtures-list"></div>
       </div>
+
+
+      <div class="home-block" id="radar-block">
+        <h3>Live rain radar</h3>
+        <div class="radar-wrap">
+          <iframe id="radar-frame" title="Live rain radar near North Epping" loading="lazy" referrerpolicy="no-referrer"
+            src="https://www.rainviewer.com/map.html?loc=-33.7667,151.0833,9&amp;oFa=0&amp;oC=0&amp;oU=0&amp;oCS=1&amp;oF=0&amp;oAP=1&amp;c=1&amp;o=83&amp;lm=1&amp;layer=radar&amp;sm=1&amp;sn=1"></iframe>
+        </div>
+        <div class="weather-note">Live radar loop centred on North Epping, courtesy of RainViewer. If the map doesn't load, <a href="https://www.bom.gov.au/products/IDR713.loop.shtml" target="_blank" rel="noopener">open the BoM Sydney radar</a>.</div>
+      </div>
+
 
       <div class="home-block">
         <h3>Match-day weather</h3>
@@ -482,14 +498,12 @@
         <div class="weather-note" id="weather-note">Loading live forecast&hellip;</div>
       </div>
 
-      <div class="home-block span2" id="radar-block">
-        <h3>Live rain radar</h3>
-        <div class="radar-wrap">
-          <iframe id="radar-frame" title="Live rain radar near North Epping" loading="lazy" referrerpolicy="no-referrer"
-            src="https://www.rainviewer.com/map.html?loc=-33.7667,151.0833,9&amp;oFa=0&amp;oC=0&amp;oU=0&amp;oCS=1&amp;oF=0&amp;oAP=1&amp;c=1&amp;o=83&amp;lm=1&amp;layer=radar&amp;sm=1&amp;sn=1"></iframe>
-        </div>
-        <div class="weather-note">Live radar loop centred on North Epping, courtesy of RainViewer. If the map doesn't load, <a href="https://www.bom.gov.au/products/IDR713.loop.shtml" target="_blank" rel="noopener">open the BoM Sydney radar</a>.</div>
+
+      <div class="home-block" id="latest-results" style="display:none">
+        <h3 id="latest-results-title">Latest results</h3>
+        <div class="lr-list" id="latest-results-list"></div>
       </div>
+
 
       <div class="home-block">
         <h3>Quick table</h3>
@@ -505,7 +519,7 @@
         <p style="font-size:12.5px; color:var(--muted); margin-top:10px;">The dashed line marks the split for finals. See the Table tab for full standings.</p>
       </div>
 
-      <div class="home-block">
+      <div class="home-block" id="need-to-know">
         <h3>Need to know</h3>
         <div class="info-mini">
           <ul>
@@ -1231,32 +1245,9 @@
     const container = document.getElementById('upcoming-fixtures-list');
     if (!container || FIXTURES.length === 0) return;
     const titleEl = document.getElementById('upcoming-title');
-    if (inFinalsWeek()) {
-      if (titleEl) titleEl.innerHTML = 'Finals night &middot; Fri 11 December';
-      const seeds = computeStandings().map(x => x.team);
-      const games = [
-        ['5:40 PM', 'Trophy semi', seeds[0], seeds[3]], ['5:40 PM', 'Plate semi', seeds[4], seeds[7]],
-        ['6:30 PM', 'Trophy semi', seeds[1], seeds[2]], ['6:30 PM', 'Plate semi', seeds[5], seeds[6]]
-      ];
-      const row = ([time, label, home, away]) => {
-        const hf = formDotsHTML(home), af = formDotsHTML(away);
-        return `<div class="mini-fixture">
-          <span class="time">${time}<br><small style="color:var(--pitch);font-weight:600">${label}</small></span>
-          <div class="fx-main"><div class="match">
-            <span class="side home" data-team="${home}" style="cursor:pointer">${home}${teamLogo(home)}</span>
-            <span class="vs">vs</span>
-            <span class="side away" data-team="${away}" style="cursor:pointer">${teamLogo(away)}${away}</span>
-          </div>${(hf || af) ? `<div class="fx-form"><span class="form-dots home">${hf}</span><span class="vs-spacer"></span><span class="form-dots away">${af}</span></div>` : ''}</div>
-        </div>`;
-      };
-      container.innerHTML = games.map(row).join('') + `
-        <div class="mini-fixture"><span class="time">7:20 PM</span><div class="fx-main"><div class="match" style="justify-content:center"><strong>Trophy final &amp; Plate final</strong></div><div class="weather-note" style="text-align:center;margin-top:4px">Winners of the semi-finals</div></div></div>
-        <p class="weather-note" style="margin-top:12px">&#127829; Pizza delivery at 8:15 PM after the finals. <a href="#" id="home-to-finals" style="color:var(--pitch);font-weight:600">See the full finals info &rarr;</a></p>`;
-      container.querySelectorAll('.side').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); openTeamModal(el.dataset.team); }));
-      const lk = document.getElementById('home-to-finals');
-      if (lk) lk.addEventListener('click', e => { e.preventDefault(); const t = document.querySelector('.tab-btn[data-tab="finals"]'); if (t) t.click(); });
-      return;
-    }
+    const upBlock = container.closest('.home-block');
+    if (!nextRoundName()) { if (upBlock) upBlock.style.display = 'none'; return; }
+    if (upBlock) upBlock.style.display = '';
     if (titleEl) titleEl.textContent = 'Upcoming fixtures';
     const nextRound = nextRoundName() || FIXTURES[FIXTURES.length - 1].round;
     const upcoming = FIXTURES.filter(f => f.round === nextRound);
@@ -1811,7 +1802,15 @@
     };
     champEl.innerHTML = col('C');
     plateEl.innerHTML = col('P');
-    document.querySelectorAll('#finals .fg-team[data-team]').forEach(el => el.addEventListener('click', () => openTeamModal(el.dataset.team)));
+    const hc = document.getElementById('home-finals-champ'), hp = document.getElementById('home-finals-plate');
+    if (hc && hp) { hc.innerHTML = col('C'); hp.innerHTML = col('P'); }
+    const hf = document.getElementById('home-finals');
+    if (hf) hf.style.display = (!nextRoundName() || Object.keys(FINALS_RESULTS).length) ? '' : 'none';
+    const ntk = document.getElementById('need-to-know');
+    if (ntk) ntk.style.display = !nextRoundName() ? 'none' : '';
+    const lk = document.getElementById('home-to-finals');
+    if (lk && !lk.dataset.bound) { lk.dataset.bound = '1'; lk.addEventListener('click', e => { e.preventDefault(); const t = document.querySelector('.tab-btn[data-tab="finals"]'); if (t) t.click(); }); }
+    document.querySelectorAll('#finals .fg-team[data-team], #home-finals .fg-team[data-team]').forEach(el => el.addEventListener('click', () => openTeamModal(el.dataset.team)));
   }
 
   function goldenBootList() {
