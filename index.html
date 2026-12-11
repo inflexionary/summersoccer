@@ -1194,6 +1194,12 @@
           return;
         }
         label.textContent = 'Finals week';
+        if (new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }) > FINALS_DATE) {
+          label.textContent = 'Finals';
+          big.innerHTML = 'Fri 11 December';
+          when.textContent = 'Results appear here as they are entered';
+          return;
+        }
         big.innerHTML = 'Fri 11 December &middot; Venue TBC';
         when.innerHTML = 'Semi-finals 5:40 &amp; 6:30 PM &middot; Finals 7:20 PM &middot; Pizza 8:15 PM';
         return;
@@ -1526,7 +1532,22 @@
 
   function canonicalTeam(name) {
     const n = (name || '').trim().toLowerCase();
-    return Object.keys(TEAM_LOGOS).find(t => t.toLowerCase() === n) || null;
+    if (!n) return null;
+    const teams = Object.keys(TEAM_LOGOS);
+    const exact = teams.find(t => t.toLowerCase() === n);
+    if (exact) return exact;
+    // Forgive small typos (e.g. "Loose Canons"): accept a unique team within 2 edits.
+    const squash = x => x.toLowerCase().replace(/\s+/g, '');
+    const dist = (a, b) => {
+      const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) d[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return d[a.length][b.length];
+    };
+    const close = teams.filter(t => dist(squash(t), squash(n)) <= 2);
+    if (close.length === 1) { console.warn('Team name "' + name + '" read as "' + close[0] + '" - please fix the spelling in the sheet.'); return close[0]; }
+    return null;
   }
 
   // Scorers cell: names separated by commas. A trailing number (or xN / (N)) = number of goals.
@@ -1592,7 +1613,11 @@
       window[cb] = data => {
         done();
         try {
-          const rows = (data.table.rows || []).map(r => (r.c || []).map(c => (c && c.v !== null && c.v !== undefined) ? String(c.v) : ''));
+          const rows = (data.table.rows || []).map(r => ((r && r.c) || []).map(c => (c && c.v !== null && c.v !== undefined) ? String(c.v) : ''));
+          // Google's feed drops text in a column that is mostly numbers, so the finals codes (C-SF1...) can
+          // arrive blank. Rows 38-43 of the sheet are always the six finals games, in this order.
+          const ORDER = ['C-SF1', 'C-SF2', 'C-F', 'P-SF1', 'P-SF2', 'P-F'];
+          rows.forEach((c, i) => { if (!(c[0] || '').trim() && i >= 36 && i < 42 && (c[1] || c[2])) c[0] = ORDER[i - 36]; });
           resolve(resultsFromRows(rows));
         } catch (e) { reject(e); }
       };
